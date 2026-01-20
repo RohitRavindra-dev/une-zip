@@ -12,7 +12,7 @@ Rules:
 - The final path drawn by the player should cover all the squares in the grid.
 - The player must move from 1 to L in the right sequence, ie they cannot skip numbers or move to cells that they have already visited.
 
-AdditionalFunctional requirements
+Additional Functional requirements
 - The puzzle should be solvable by a human player in a reasonable amount of time and we will need to generate a new puzzle every day.
 - We should be able to configure the size of the grid and the number of checkpoint-numbers in the grid.
 - The player should be able to login to the game using their LinkedIn account.

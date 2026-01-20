@@ -1,99 +1,21 @@
 # Une-Zip Game Development Rules
 
 ## Project Overview
-This is a browser-based 2D puzzle game called "Une-Zip" where players compete to solve daily puzzles in the shortest time. The game features LinkedIn authentication, leaderboards, and social sharing capabilities.
+This is a browser-based 2D puzzle game called "Une-Zip" where players compete to solve daily puzzles in the shortest time. The game features leaderboards and will eventually include LinkedIn authentication and social sharing capabilities.
 
-## Core Game Mechanics
-- Grid-based puzzle (NxM configurable grid)
-- Numbered checkpoints (1 to L, where L is configurable)
-- Path drawing: continuous path from checkpoint 1 to L
-- Path constraints: no crossing, only up/down/left/right movement
-- Complete coverage: path must cover all grid squares
-- Sequential movement: must visit checkpoints in order (1→2→3→...→L)
+## Project Structure
+- The project is separated into `backend/` and `frontend/` directories
+- Backend contains API server, database schema, and business logic
+- Frontend contains React/Next.js application
+- Documentation is in `docs/` directory
+- Do not mix backend and frontend code
 
-## Technical Standards
-
-### Code Quality
-- Use TypeScript for all code (strict mode enabled)
-- Write clean, maintainable, and well-documented code
-- Follow consistent naming conventions (camelCase for variables/functions, PascalCase for components/classes)
-- Use meaningful variable and function names
-- Add comments for complex logic, especially puzzle generation algorithms
-- Implement proper error handling and validation
-
-### Architecture
-- Separate concerns: game logic, UI components, API routes, database models
-- Use modular design - break down into reusable components
-- Implement proper state management (React Context or Zustand for game state)
-- Keep API routes RESTful and well-structured
-- Use environment variables for configuration (never commit secrets)
-
-### Game Logic
-- Puzzle generation must be deterministic (same seed = same puzzle per day)
-- Validate all game moves client-side and server-side
-- Ensure puzzles are solvable before serving to users
-- Implement efficient path validation algorithms
-- Store puzzle solutions server-side for validation
-
-### User Experience
-- Responsive design - works on mobile, tablet, and desktop
-- Smooth animations and transitions
-- Clear visual feedback for user actions
-- Accessible UI (keyboard navigation, ARIA labels)
-- Loading states and error messages
-- Timer must be accurate and persist across page refreshes
-
-### Security
-- Validate all user inputs server-side
-- Sanitize user data before storing
-- Use secure authentication (OAuth 2.0 for LinkedIn)
-- Implement rate limiting on API endpoints
-- Protect against common vulnerabilities (XSS, CSRF, SQL injection)
-
-### Database
-- Use transactions for critical operations (leaderboard updates, puzzle generation)
-- Index frequently queried fields (user_id, puzzle_date, completion_time)
-- Store puzzle state for users (allow resume on same day)
-- Implement proper data models with relationships
-
-### Testing
-- Write unit tests for game logic functions
-- Test puzzle generation and validation
-- Test API endpoints
-- Test authentication flows
-- Ensure cross-browser compatibility
-
-## File Organization
-- `/src/components` - React components
-- `/src/lib` - Utility functions and game logic
-- `/src/app` or `/src/pages` - Next.js pages/routes
-- `/src/types` - TypeScript type definitions
-- `/prisma` - Database schema and migrations
-- `/public` - Static assets
-
-## Dependencies
-- Prefer well-maintained, stable libraries
-- Avoid deprecated packages
-- Keep dependencies up to date (but test before upgrading)
-- Document why specific libraries are chosen
-
-## Performance
-- Optimize puzzle generation algorithms
-- Minimize re-renders in React components
-- Use efficient data structures for path validation
-- Implement proper caching strategies
-- Optimize database queries
-
-## Deployment
-- Ensure environment variables are properly configured
-- Test deployment process locally before pushing
-- Use proper build configurations
-- Implement proper logging and error tracking
-
-## When Writing Code
-- Always think about the user experience first
-- Consider edge cases and error scenarios
-- Write code that is easy to understand and modify
-- Follow the existing code style and patterns
-- Ask for clarification if requirements are unclear
-
+## Core Rules
+1. Dont add any unwanted .md files, comments and emojis to the code. The code quality should be high and the code should be easy to understand and maintain. The naming and code organization itself should be self-explanatory and act as documentation for the code.
+2. Try to use the best coding practices and patterns. Always maintain high code quality and practicies like SOLID, DRY, KISS, YAGNI, etc. The main mantra should be "Low coupling, High cohesion". Try to reuse and build for reuse. Dont go on generating code thats not needed and adding more and more files and folders that makes maintainince a hell and is neither intuitive nor maintainable.
+3. Dont come up with new functionalities without discussing it with me first. If any new decisions are made, they need to be documented in a file called "decisions.md" in the root of the project.
+4. Maintain a file called "todos.md" in the root of the project. This file should contain a list of all the tasks that need to be completed, task that were already completed and tasks that are in progress. We can also maintain a backlog section for tasks we will be doing in the future (how its different from tasks that still need to be completed: these "to be completed" tasks will be taken up and completed as they match the current set of requirements. The backlog tasks are those which we discovered as "could be a nice feature/functionality" to have in the future)
+5. Try to break down the tasks into phases and complete a phase before moving on to the next phase. You have the autonomy (given the requirements) to decide the boundaries/sub-tasks that make up each phase.
+6. When working on a phase, ensure both backend and frontend tasks are completed together so the feature works end-to-end before moving to the next phase.
+7. Be mindful of library versions - only use versions that existed before your knowledge cutoff date. Check package documentation for compatible versions.
+8. For MVP: Use localStorage for username storage. No authentication required. Backend stores user data (username, country, email, company) but no user accounts or sessions.
