@@ -22,7 +22,7 @@ export default function Grid({
   const { CELL_SIZE, GAP } = GRID_CONFIG
 
   return (
-    <div className="flex justify-center items-center p-2 sm:p-4">
+    <div className="flex justify-center items-center p-1 sm:p-2">
       <div
         className="grid bg-[#e4e6eb] p-3 rounded-3xl shadow-inner"
         onMouseLeave={onMouseLeave}

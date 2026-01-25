@@ -113,18 +113,19 @@ export default function Home() {
     <main className="min-h-screen bg-[#f4f2ee]">
       <div className="max-w-3xl mx-auto px-4 py-3 sm:py-4">
         <header className="flex items-center justify-between mb-4 sm:mb-6">
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <span className="text-lg">&larr;</span>
-            <span className="font-medium">{APP_STRINGS.APP_NAME}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="text-sm text-gray-700">
-              <span className="mr-1">⏱</span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+            {APP_STRINGS.APP_NAME}
+          </h1>
+          <div className="flex-1 flex justify-center items-center">
+            <div className="text-xl sm:text-2xl font-bold text-gray-900">
+              <span className="mr-2">⏱</span>
               <span>{formattedTime}</span>
             </div>
+          </div>
+          <div className="flex items-center">
             <button
               onClick={handleClearPath}
-              className="hidden sm:inline-flex px-4 py-1.5 rounded-full border border-gray-300 text-sm font-medium bg-white hover:bg-gray-50 transition-colors"
+              className="hidden sm:inline-flex px-4 py-1.5 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
             >
               {HEADER_STRINGS.CLEAR_LABEL}
             </button>
@@ -132,22 +133,16 @@ export default function Home() {
         </header>
 
         <div className="bg-white rounded-3xl shadow-md p-3 sm:p-5">
-          <div className="flex justify-between items-center mb-3 sm:mb-4">
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
-              <span>⏱ {formattedTime}</span>
-              <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-gray-100 text-gray-700">
-                {HEADER_STRINGS.DIFFICULTY_LABEL} NORMAL
-              </span>
-            </div>
+          <div className="flex justify-center mb-3 sm:mb-4">
             <button
               onClick={handleClearPath}
-              className="inline-flex sm:hidden px-3 py-1 rounded-full border border-gray-300 text-xs font-medium bg-white hover:bg-gray-50 transition-colors"
+              className="inline-flex sm:hidden px-3 py-1 rounded-full border border-gray-300 text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
             >
               {HEADER_STRINGS.CLEAR_LABEL}
             </button>
           </div>
 
-          <div className="flex justify-center">
+          <div className="flex justify-center -mx-2 sm:-mx-4">
             <Grid
               gridSize={mockPuzzle.gridSize}
               gridData={mockPuzzle.gridData}
@@ -185,14 +180,16 @@ export default function Home() {
           {howToOpen && (
             <div className="bg-white rounded-b-2xl shadow-sm px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm">
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1">
-                  <span className="inline-flex h-7 w-7 rounded-full bg-black text-white text-xs items-center justify-center">
+                <div className="flex items-center gap-3 relative">
+                  <span className="inline-flex h-8 w-8 rounded-full bg-black text-white text-sm font-semibold items-center justify-center relative z-10">
                     1
                   </span>
-                  <span className="inline-flex h-7 w-7 rounded-full bg-black text-white text-xs items-center justify-center -ml-1">
+                  <div className="h-1 w-6 bg-green-500 rounded-full"></div>
+                  <span className="inline-flex h-8 w-8 rounded-full bg-black text-white text-sm font-semibold items-center justify-center relative z-10">
                     2
                   </span>
-                  <span className="inline-flex h-7 w-7 rounded-full bg-black text-white text-xs items-center justify-center -ml-1">
+                  <div className="h-1 w-6 bg-green-500 rounded-full"></div>
+                  <span className="inline-flex h-8 w-8 rounded-full bg-black text-white text-sm font-semibold items-center justify-center relative z-10">
                     3
                   </span>
                 </div>
@@ -206,8 +203,26 @@ export default function Home() {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-xl border border-gray-300 flex items-center justify-center bg-gradient-to-br from-purple-500 to-fuchsia-500 text-white text-2xl">
-                  ∪∩
+                <div className="h-12 w-12 rounded-xl border border-gray-300 flex items-center justify-center bg-gray-50 p-2">
+                  <svg viewBox="0 0 24 24" fill="none" className="w-full h-full text-gray-700">
+                    <rect x="2" y="2" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="8" y="2" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="14" y="2" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="20" y="2" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="2" y="8" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="8" y="8" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="14" y="8" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="20" y="8" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="2" y="14" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="8" y="14" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="14" y="14" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="20" y="14" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="2" y="20" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="8" y="20" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="14" y="20" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <rect x="20" y="20" width="4" height="4" fill="currentColor" rx="0.5"/>
+                    <path d="M4 4 L8 4 L8 8 L12 8 L12 12 L16 12 L16 16 L20 16" stroke="#10b981" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
                 </div>
                 <div>
                   <div className="font-medium">

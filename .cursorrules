@@ -19,3 +19,6 @@ This is a browser-based 2D puzzle game called "Une-Zip" where players compete to
 6. When working on a phase, ensure both backend and frontend tasks are completed together so the feature works end-to-end before moving to the next phase.
 7. Be mindful of library versions - only use versions that existed before your knowledge cutoff date. Check package documentation for compatible versions.
 8. For MVP: Use localStorage for username storage. No authentication required. Backend stores user data (username, country, email, company) but no user accounts or sessions.
+9. Prefer using existing component libraries (like MUI, shadcn/ui, etc.) instead of building components from scratch when possible. Use well-maintained, stable libraries that existed before knowledge cutoff date.
+10. Extract all strings, constants, and configuration values to dedicated files (e.g., `constants.ts`, `strings.ts`) for easy maintenance and consistent usage across the app.
+11. Prioritize modern, appealing UX design that works beautifully on both desktop and mobile. Use responsive design patterns, smooth animations, and modern UI principles. The app should feel polished and professional.
