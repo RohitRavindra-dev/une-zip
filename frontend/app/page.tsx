@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useMemo } from 'react'
 import Grid from '@/components/Grid'
 import { APP_STRINGS, GAME_STRINGS, HEADER_STRINGS, HOW_TO_PLAY_STRINGS } from '@/lib/strings'
-import { isValidPathMove } from '@/lib/gameLogic'
+import { isValidPathMove, isAdjacent } from '@/lib/gameLogic'
 import { PathPoint } from '@/types'
 
 const mockPuzzle = {
@@ -41,7 +41,8 @@ export default function Home() {
     return () => clearInterval(intervalId)
   }, [])
 
-  const addToPath = useCallback((row: number, col: number) => {
+  const addToPath = useCallback((row: number, col: number): boolean => {
+    let wasAdded = false
     setPath((prev) => {
       const newPoint = { row, col }
 
@@ -51,6 +52,7 @@ export default function Home() {
           return prev
         }
         setIsDrawing(true)
+        wasAdded = true
         return [newPoint]
       }
 
@@ -73,28 +75,55 @@ export default function Home() {
         return prev
       }
 
+      wasAdded = true
       return [...prev, newPoint]
     })
+    return wasAdded
   }, [])
 
   const handleCellClick = useCallback((row: number, col: number) => {
-    addToPath(row, col)
+    const wasAdded = addToPath(row, col)
+    if (wasAdded) {
+      setIsDrawing(true)
+    }
   }, [addToPath])
 
   const handleCellHover = useCallback((row: number, col: number) => {
     if (isDrawing) {
       addToPath(row, col)
+    } else if (path.length > 0) {
+      const lastPoint = path[path.length - 1]
+      if (isAdjacent(lastPoint, { row, col })) {
+        setIsDrawing(true)
+        addToPath(row, col)
+      }
+    }
+  }, [isDrawing, addToPath, path])
+
+  const handleMouseLeave = useCallback(() => {
+    setIsDrawing(false)
+  }, [])
+
+  const handleTouchStart = useCallback((row: number, col: number) => {
+    const wasAdded = addToPath(row, col)
+    if (wasAdded) {
+      setIsDrawing(true)
+    }
+  }, [addToPath])
+
+  const handleTouchMove = useCallback((row: number, col: number) => {
+    if (isDrawing) {
+      addToPath(row, col)
     }
   }, [isDrawing, addToPath])
 
-  const handleMouseLeave = useCallback(() => {
+  const handleTouchEnd = useCallback(() => {
     setIsDrawing(false)
   }, [])
 
   const handleClearPath = useCallback(() => {
     setPath([])
     setIsDrawing(false)
-    setSeconds(0)
   }, [])
 
   const handleUndo = useCallback(() => {
@@ -111,29 +140,35 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-[#f4f2ee]">
-      <div className="max-w-3xl mx-auto px-4 py-3 sm:py-4">
-        <header className="flex items-center justify-between mb-4 sm:mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-            {APP_STRINGS.APP_NAME}
-          </h1>
-          <div className="flex-1 flex justify-center items-center">
-            <div className="text-xl sm:text-2xl font-bold text-gray-900">
-              <span className="mr-2">⏱</span>
-              <span>{formattedTime}</span>
+      <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-3xl mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+              {APP_STRINGS.APP_NAME}
+            </h1>
+            <div className="flex-1 flex justify-center items-center">
+              <div className="px-4 py-2 rounded-full bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200">
+                <div className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <span className="mr-2">⏱</span>
+                  <span>{formattedTime}</span>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center">
+              <button
+                onClick={handleClearPath}
+                className="hidden sm:inline-flex px-4 py-1.5 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
+              >
+                {HEADER_STRINGS.CLEAR_LABEL}
+              </button>
             </div>
           </div>
-          <div className="flex items-center">
-            <button
-              onClick={handleClearPath}
-              className="hidden sm:inline-flex px-4 py-1.5 rounded-full border border-gray-300 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
-            >
-              {HEADER_STRINGS.CLEAR_LABEL}
-            </button>
-          </div>
-        </header>
+        </div>
+      </header>
+      <div className="max-w-3xl mx-auto px-4 py-2 sm:py-3">
 
-        <div className="bg-white rounded-3xl shadow-md p-3 sm:p-5">
-          <div className="flex justify-center mb-3 sm:mb-4">
+        <div className="bg-white rounded-3xl shadow-md p-2 sm:p-4 overflow-hidden">
+          <div className="flex justify-center mb-2 sm:mb-3">
             <button
               onClick={handleClearPath}
               className="inline-flex sm:hidden px-3 py-1 rounded-full border border-gray-300 text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
@@ -142,7 +177,7 @@ export default function Home() {
             </button>
           </div>
 
-          <div className="flex justify-center -mx-2 sm:-mx-4">
+          <div className="flex justify-center overflow-x-auto -mx-2 sm:-mx-4">
             <Grid
               gridSize={mockPuzzle.gridSize}
               gridData={mockPuzzle.gridData}
@@ -150,6 +185,9 @@ export default function Home() {
               onCellClick={handleCellClick}
               onCellHover={handleCellHover}
               onMouseLeave={handleMouseLeave}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
             />
           </div>
 

@@ -1,6 +1,6 @@
 export const GRID_CONFIG = {
-  CELL_SIZE: 48,
-  GAP: 2,
+  CELL_SIZE: 52,
+  GAP: 1,
   MIN_CELL_SIZE: 30,
   MAX_CELL_SIZE: 60,
 } as const

@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef, useEffect } from 'react'
 import { GRID_CONFIG, PATH_COLORS } from '@/lib/constants'
 
 interface GridProps {
@@ -9,6 +10,9 @@ interface GridProps {
   onCellClick?: (row: number, col: number) => void
   onCellHover?: (row: number, col: number) => void
   onMouseLeave?: () => void
+  onTouchStart?: (row: number, col: number) => void
+  onTouchMove?: (row: number, col: number) => void
+  onTouchEnd?: () => void
 }
 
 export default function Grid({
@@ -18,18 +22,61 @@ export default function Grid({
   onCellClick,
   onCellHover,
   onMouseLeave,
+  onTouchStart,
+  onTouchMove,
+  onTouchEnd,
 }: GridProps) {
   const { CELL_SIZE, GAP } = GRID_CONFIG
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const gridElement = gridRef.current
+    if (!gridElement || !onTouchMove) return
+
+    const getCellFromTouch = (clientX: number, clientY: number): { row: number; col: number } | null => {
+      if (!gridElement) return null
+
+      const rect = gridElement.getBoundingClientRect()
+      const padding = 12
+      const x = clientX - rect.left - padding
+      const y = clientY - rect.top - padding
+
+      const col = Math.floor(x / (CELL_SIZE + GAP))
+      const row = Math.floor(y / (CELL_SIZE + GAP))
+
+      if (row >= 0 && row < gridSize.rows && col >= 0 && col < gridSize.cols) {
+        return { row, col }
+      }
+      return null
+    }
+
+    const handleTouchMove = (e: TouchEvent) => {
+      e.preventDefault()
+      const touch = e.touches[0]
+      const cell = getCellFromTouch(touch.clientX, touch.clientY)
+      if (cell) {
+        onTouchMove(cell.row, cell.col)
+      }
+    }
+
+    gridElement.addEventListener('touchmove', handleTouchMove, { passive: false })
+
+    return () => {
+      gridElement.removeEventListener('touchmove', handleTouchMove)
+    }
+  }, [onTouchMove, gridSize, CELL_SIZE, GAP])
 
   return (
-    <div className="flex justify-center items-center p-1 sm:p-2">
+    <div className="flex justify-center items-center p-1 sm:p-2 overflow-hidden">
       <div
+        ref={gridRef}
         className="grid bg-[#e4e6eb] p-3 rounded-3xl shadow-inner"
         onMouseLeave={onMouseLeave}
         style={{
           gridTemplateColumns: `repeat(${gridSize.cols}, ${CELL_SIZE}px)`,
           gridTemplateRows: `repeat(${gridSize.rows}, ${CELL_SIZE}px)`,
           gap: `${GAP}px`,
+          maxWidth: '100%',
         }}
       >
         {Array.from({ length: gridSize.rows }).map((_, row) =>
@@ -49,10 +96,17 @@ export default function Grid({
                 type="button"
                 onClick={() => onCellClick?.(row, col)}
                 onMouseEnter={() => onCellHover?.(row, col)}
+                onTouchStart={(e) => {
+                  onTouchStart?.(row, col)
+                }}
+                onTouchEnd={(e) => {
+                  onTouchEnd?.()
+                }}
+                data-cell-key={`${row}-${col}`}
                 className={`
                   relative flex items-center justify-center
                   rounded-lg transition-all duration-150
-                  border border-gray-200
+                  border border-gray-200 touch-none
                   ${
                     isInPath
                       ? 'bg-gradient-to-br from-sky-400 to-blue-500'
