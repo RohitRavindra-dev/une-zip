@@ -4,6 +4,8 @@ import { useState, useCallback, useEffect, useMemo } from 'react'
 import Grid from '@/components/Grid'
 import { APP_STRINGS, GAME_STRINGS, HEADER_STRINGS, HOW_TO_PLAY_STRINGS } from '@/lib/strings'
 import { isValidPathMove, isAdjacent } from '@/lib/gameLogic'
+import { isPuzzleComplete } from '@/lib/puzzleValidation'
+import { useGameStore } from '@/store/gameStore'
 import { PathPoint } from '@/types'
 
 const mockPuzzle = {
@@ -28,58 +30,88 @@ function formatTime(seconds: number) {
 }
 
 export default function Home() {
-  const [path, setPath] = useState<PathPoint[]>([])
-  const [isDrawing, setIsDrawing] = useState(false)
-  const [seconds, setSeconds] = useState(0)
+  const {
+    path,
+    isDrawing,
+    isTimerRunning,
+    seconds,
+    isCompleted,
+    setPath,
+    setIsDrawing,
+    startTimer,
+    pauseTimer,
+    incrementSeconds,
+    setCompleted,
+    resetGame,
+  } = useGameStore()
+
   const [howToOpen, setHowToOpen] = useState(true)
 
   useEffect(() => {
+    if (!isTimerRunning || isCompleted) return
+
     const intervalId = setInterval(() => {
-      setSeconds((prev) => prev + 1)
+      incrementSeconds()
     }, 1000)
 
     return () => clearInterval(intervalId)
-  }, [])
+  }, [isTimerRunning, isCompleted, incrementSeconds])
+
+  useEffect(() => {
+    if (path.length > 0 && !isCompleted) {
+      const completed = isPuzzleComplete(
+        path,
+        mockPuzzle.gridSize,
+        mockPuzzle.checkpointCount,
+        mockPuzzle.gridData
+      )
+      if (completed) {
+        setCompleted(true)
+        pauseTimer()
+      }
+    }
+  }, [path, isCompleted, setCompleted, pauseTimer])
 
   const addToPath = useCallback((row: number, col: number): boolean => {
     let wasAdded = false
-    setPath((prev) => {
-      const newPoint = { row, col }
+    const newPoint = { row, col }
 
-      if (prev.length === 0) {
-        const checkpoint = mockPuzzle.gridData[row]?.[col]
-        if (checkpoint !== 1) {
-          return prev
-        }
-        setIsDrawing(true)
-        wasAdded = true
-        return [newPoint]
+    if (path.length === 0) {
+      const checkpoint = mockPuzzle.gridData[row]?.[col]
+      if (checkpoint !== 1) {
+        return false
       }
+      setPath([newPoint])
+      setIsDrawing(true)
+      startTimer()
+      return true
+    }
 
-      if (prev.length >= 2) {
-        const previousPoint = prev[prev.length - 2]
-        const currentPoint = prev[prev.length - 1]
-        if (previousPoint.row === row && previousPoint.col === col) {
-          const nextPath = prev.slice(0, prev.length - 1)
-          if (nextPath.length === 0) {
-            setIsDrawing(false)
-          }
-          return nextPath
+    if (path.length >= 2) {
+      const previousPoint = path[path.length - 2]
+      const currentPoint = path[path.length - 1]
+      if (previousPoint.row === row && previousPoint.col === col) {
+        const nextPath = path.slice(0, path.length - 1)
+        setPath(nextPath)
+        if (nextPath.length === 0) {
+          setIsDrawing(false)
         }
-        if (currentPoint.row === row && currentPoint.col === col) {
-          return prev
-        }
+        return false
       }
-
-      if (!isValidPathMove(prev, newPoint)) {
-        return prev
+      if (currentPoint.row === row && currentPoint.col === col) {
+        return false
       }
+    }
 
-      wasAdded = true
-      return [...prev, newPoint]
-    })
-    return wasAdded
-  }, [])
+    if (!isValidPathMove(path, newPoint)) {
+      return false
+    }
+
+    const newPath = [...path, newPoint]
+    setPath(newPath)
+    wasAdded = true
+    return true
+  }, [path, setPath, setIsDrawing, startTimer])
 
   const handleCellClick = useCallback((row: number, col: number) => {
     const wasAdded = addToPath(row, col)
@@ -124,17 +156,17 @@ export default function Home() {
   const handleClearPath = useCallback(() => {
     setPath([])
     setIsDrawing(false)
-  }, [])
+    resetGame()
+  }, [setPath, setIsDrawing, resetGame])
 
   const handleUndo = useCallback(() => {
-    setPath((prev) => {
-      if (prev.length <= 1) {
-        setIsDrawing(false)
-        return []
-      }
-      return prev.slice(0, prev.length - 1)
-    })
-  }, [])
+    if (path.length <= 1) {
+      setPath([])
+      setIsDrawing(false)
+    } else {
+      setPath(path.slice(0, path.length - 1))
+    }
+  }, [path, setPath, setIsDrawing])
 
   const formattedTime = useMemo(() => formatTime(seconds), [seconds])
 
